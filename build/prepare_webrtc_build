@@ -38,7 +38,11 @@ rtc_build_opus=false
 rtc_include_opus=false
 use_aura=false
 rtc_include_pulse_audio=false
-rtc_use_dummy_audio_file_devices=true"
+rtc_use_dummy_audio_file_devices=true
+proprietary_codecs=true
+ffmpeg_branding=\"Chrome\"
+rtc_use_h264=true
+rtc_use_h265=true"
 
 # =============================================================================
 # PATCH: Remove thin archive flag (-T) from ninja files to create fat archives
