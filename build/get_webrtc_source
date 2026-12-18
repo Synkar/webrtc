@@ -29,18 +29,23 @@ then
 	export VPYTHON_BYPASS="manually managed python not supported by chrome operations"
 fi
 
+# Downloads the programs depot_tools runs with, which only its shell wrappers
+# would do otherwise
+"$(dirname "$(which gclient)")/ensure_bootstrap"
+
 if [ ! -f "$rootdir/webrtc/.gclient" ]
 then
 	mkdir -p "$rootdir/webrtc"
 	cd "$rootdir/webrtc"
-	fetch.py --nohooks webrtc
-	gclient.py sync --nohooks --revision "$revision"
-	touch "$rootdir/webrtc/.sync_done"
-elif [ ! -f "$rootdir/webrtc/.sync_done" ] || [ "$run_updates" -eq 1 ]
+	# Not "fetch webrtc": it syncs the main branch first, whose dependencies
+	# include packages that are not published for arm64
+	gclient.py config --name src --unmanaged https://webrtc.googlesource.com/src.git
+fi
+if [ ! -f "$rootdir/webrtc/.sync_done" ] || [ "$run_updates" -eq 1 ]
 then
-	# Resume an interrupted checkout
+	# Also resumes an interrupted checkout
 	cd "$rootdir/webrtc"
-	gclient.py sync --nohooks --revision "$revision"
+	gclient.py sync --nohooks --with_branch_heads --revision "$revision"
 	touch "$rootdir/webrtc/.sync_done"
 fi
 
